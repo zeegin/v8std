@@ -577,6 +577,7 @@ class LocalBuildTests(unittest.TestCase):
             self.assertTrue((output / "LICENSES/index.html").is_file())
             html = (output / "std/437/index.html").read_text()
             self.assertNotIn("u.ingvar.pro", html)
+            self.assertNotIn("stat.ingvar.pro", html)
             self.assertNotIn("fonts.googleapis.com", html)
             self.assertTrue("http://v8std.localhost:18765/kb/" in html_module.unescape(html))
         self.assertEqual(before, hashes())
