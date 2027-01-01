@@ -1551,6 +1551,12 @@ class V8StdIndex:
 
         self._apply_related_graph(pages, pages_by_id)
 
+        # An exact v8cs identifier opens its own page: the alias generated from the name
+        # of a BSLLS diagnostic may be the same, and that page stands earlier.
+        for page in pages:
+            if page["id"].startswith("v8cs:"):
+                pages_by_key.setdefault(normalize_lookup_key(page["id"].removeprefix("v8cs:")), page)
+
         for page in pages:
             for value in self._lookup_values(page):
                 pages_by_key.setdefault(normalize_lookup_key(value), page)

@@ -455,6 +455,15 @@ class V8StdMcpIndexTests(unittest.TestCase):
         self.assertIn("signals", result)
         self.assertIn("std498", [item["id"] for item in result["standards"]])
 
+    def test_exact_v8cs_identifier_opens_its_own_page(self):
+        pages = [page["id"] for page in self.index._pages if page["id"].startswith("v8cs:")]
+        self.assertIn("v8cs:common-module-name-client", pages)
+        for page_id in pages:
+            code = page_id.removeprefix("v8cs:")
+            with self.subTest(code=code):
+                batch = self.index.explain_diagnostics([code])
+                self.assertEqual([item["id"] for item in batch["diagnostics"]], [page_id])
+
     def test_explain_snippet_and_batch_diagnostics(self):
         snippet = self.index.explain_snippet(
             'Запрос = Новый Запрос("ВЫБРАТЬ РАЗРЕШЕННЫЕ ...")'
