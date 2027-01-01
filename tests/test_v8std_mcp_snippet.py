@@ -135,6 +135,20 @@ class SnippetRetrievalTests(unittest.TestCase):
         self.assertFalse(any(item["type"] == "snippet_call" for item in result["signals"]))
         self.assertNotIn("bslls:UsingModalWindows", result_ids(result))
 
+    def test_query_without_quotes_gives_the_same_signal(self):
+        query = "ВЫБРАТЬ РАЗРЕШЕННЫЕ Товары.Ссылка ИЗ Справочник.Товары КАК Товары"
+        quoted = self.index.explain_snippet(f'Запрос = Новый Запрос("{query}");')
+        for snippet in (query, f"\n\t{query}", f"// Товары\n{query}", query.lower()):
+            for language in ("auto", "sdbl"):
+                with self.subTest(snippet=snippet, language=language):
+                    result = self.index.explain_snippet(snippet, language=language)
+                    self.assertEqual(result["signals"], quoted["signals"])
+                    self.assertEqual(result["standards"][0]["id"], "std415")
+        for snippet in ("ВЫБРАТЬ Товары.Ссылка ИЗ Справочник.Товары КАК Товары", "ВыбратьРазрешенные();",
+                        "// выбрать разрешенные\nВычислитьЗначение(Объект);"):
+            with self.subTest(snippet=snippet):
+                self.assertEqual(self.index.explain_snippet(snippet)["signals"], [])
+
     def test_empty_input_keeps_empty_result_shape(self):
         self.assertEqual(self.index.explain_snippet(" \n"), {
             "language": "auto", "normalized_text": "", "tokens": [], "signals": [],
