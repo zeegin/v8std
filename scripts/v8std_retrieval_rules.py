@@ -12,6 +12,8 @@ WORD_RE = re.compile(r"[A-Za-zА-Яа-яЁё0-9_:-]+")
 MAX_SNIPPET_PREVIEW_CHARS = 1000
 MAX_SNIPPET_PREVIEW_TOKENS = 80
 MAX_SNIPPET_TOKEN_CHARS = 4000
+# No BSL statement begins with this word, so the whole fragment is a query.
+BARE_QUERY_RE = re.compile(r"\s*(?://[^\n]*\n\s*)*выбрать\b", re.IGNORECASE)
 SECRET_IDENTIFIER_RE = re.compile(
     r"(парол|password|passwd|pwd|secret|token|api[_-]?key)",
     re.IGNORECASE,
@@ -226,6 +228,8 @@ def extract_query_strings(snippet: str) -> list[str]:
     result: list[str] = []
     if "запрос" not in snippet.casefold() and "выбрать" not in snippet.casefold():
         return result
+    if BARE_QUERY_RE.match(snippet):
+        return [snippet]
 
     for match in re.finditer(r'"((?:[^"]|"")*)"', snippet, re.DOTALL):
         text = match.group(1).replace('""', '"')
